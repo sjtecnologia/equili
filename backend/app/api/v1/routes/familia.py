@@ -25,6 +25,7 @@ from app.models.membro_familia import (
 )
 from app.models.usuario import Usuario
 from app.services import familia as familia_service
+from app.services.email_template import send_transactional_email
 
 router = APIRouter(tags=["Família"])
 
@@ -85,29 +86,23 @@ async def _buscador_nomes(db, ids: list) -> dict:
 def _enviar_email_convite(email: str, token: str, titular_nome: str) -> None:
     """Notifica o convidado por e-mail (opcional — funciona sem Resend em dev)."""
     link = f"{settings.FRONTEND_URL.rstrip('/')}/familia?convite={token}"
-    if not settings.RESEND_API_KEY:
-        return
-    try:
-        import resend
-
-        resend.api_key = settings.RESEND_API_KEY
-        resend.Emails.send(
-            {
-                "from": settings.EMAIL_FROM,
-                "to": [email],
-                "subject": f"{titular_nome} convidou você para a família no Equili",
-                "html": (
-                    "<p>Olá! Você foi convidado para organizar a vida financeira"
-                    " em família no <strong>Equili</strong>.</p>"
-                    f"<p><a href=\"{link}\">Aceitar convite</a></p>"
-                    "<p>Se você ainda não tem conta, crie uma com o mesmo e-mail de "
-                    "deste convite e depois aceite pelo link acima.</p>"
-                    "<p>Se não conhece o remetente, pode ignorar este e-mail.</p>"
-                ),
-            }
-        )
-    except Exception:  # noqa: BLE001 - envio de e-mail não deve quebrar o convite
-        pass
+    send_transactional_email(
+        to=email,
+        subject=f"{titular_nome} convidou você para a família no Equili",
+        title="Convite para a família no Equili",
+        paragraphs=[
+            (f"Olá! {titular_nome} convidou você para organizar a vida "
+            "financeira em família no Equili."),
+            ("Clique no botão abaixo para aceitar o convite. Se você ainda "
+            "não tem conta, crie uma com o mesmo e-mail deste convite e "
+            "depois aceite pelo link."),
+            ("Se você não conhece quem enviou este convite, pode ignorar "
+            "este e-mail."),
+        ],
+        cta_label="Aceitar convite",
+        cta_url=link,
+        log_label="convite de família",
+    )
 
 
 # ─── Rotas ───────────────────────────────────────────────────────────────────
