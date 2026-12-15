@@ -1,12 +1,14 @@
 import { forwardRef, useEffect, useRef, useState } from 'react'
 
 interface CurrencyInputProps {
-  value?: number | string
+  // unknown: campos z.coerce do zod 4 têm tipo de entrada unknown
+  value?: unknown
   onChange?: (value: number) => void
   onBlur?: () => void
   name?: string
   className?: string
   placeholder?: string
+  disabled?: boolean
 }
 
 function formatBRL(num: number): string {
@@ -31,8 +33,9 @@ function parseInput(str: string): number {
  * - Compatível com react-hook-form via Controller: onChange recebe number.
  */
 export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
-  ({ value, onChange, onBlur, name, className, placeholder = '0,00' }, ref) => {
-    const numValue = typeof value === 'string' ? parseFloat(value) || 0 : (value ?? 0)
+  ({ value, onChange, onBlur, name, className, placeholder = '0,00', disabled }, ref) => {
+    const numValue =
+      typeof value === 'number' ? value : typeof value === 'string' ? parseFloat(value) || 0 : 0
     const [focused, setFocused] = useState(false)
     const [inputStr, setInputStr] = useState(() => formatBRL(numValue))
     const internalRef = useRef<HTMLInputElement>(null)
@@ -89,6 +92,7 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
         autoComplete="off"
         className={className}
         placeholder={placeholder}
+        disabled={disabled}
         value={inputStr}
         onChange={handleChange}
         onFocus={handleFocus}

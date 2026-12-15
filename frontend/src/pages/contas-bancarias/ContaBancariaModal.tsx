@@ -5,7 +5,7 @@ import api from '@/services/api'
 import { ModalDialog } from '@/components/ui/ModalDialog'
 import { useFormSubmit } from '@/hooks/useFormSubmit'
 import { contaBancariaSchema } from '@/lib/schemas/financeiro'
-import type { ContaBancariaFormData } from '@/lib/schemas/financeiro'
+import type { ContaBancariaFormData, ContaBancariaFormDataInput } from '@/lib/schemas/financeiro'
 import type { ContaBancaria } from '@/types/financeiro'
 
 const TIPOS_CONTA = [
@@ -22,6 +22,7 @@ const CORES_PRESET = [
 
 const contaSchema = contaBancariaSchema
 type ContaFormData = ContaBancariaFormData
+type ContaFormInput = ContaBancariaFormDataInput
 
 export function ContaBancariaModal({
   conta,
@@ -40,7 +41,7 @@ export function ContaBancariaModal({
     watch,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<ContaFormData>({
+  } = useForm<ContaFormInput, unknown, ContaFormData>({
     resolver: zodResolver(contaSchema),
     defaultValues: conta
       ? { nome: conta.nome, banco: conta.banco, tipo: conta.tipo as ContaFormData['tipo'], saldo_inicial: conta.saldo_inicial, cor: conta.cor }

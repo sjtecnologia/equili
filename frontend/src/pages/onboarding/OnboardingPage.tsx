@@ -17,6 +17,7 @@ const rendaSchema = z.object({
   tipo: z.string().min(1),
 })
 type RendaForm = z.infer<typeof rendaSchema>
+type RendaFormInput = z.input<typeof rendaSchema>
 
 // Etapa 2: dívida
 const dividaSchema = z.object({
@@ -29,6 +30,7 @@ const dividaSchema = z.object({
   data_prox_vencimento: z.string().min(1, 'Data obrigatória'),
 })
 type DividaForm = z.infer<typeof dividaSchema>
+type DividaFormInput = z.input<typeof dividaSchema>
 
 function StepIndicator({ current }: { current: number }) {
   return (
@@ -50,12 +52,12 @@ export default function OnboardingPage() {
   const queryClient = useQueryClient()
   const [step, setStep] = useState(0)
 
-  const rendaForm = useForm<RendaForm>({
+  const rendaForm = useForm<RendaFormInput, unknown, RendaForm>({
     resolver: zodResolver(rendaSchema),
     defaultValues: { descricao: 'Salário', frequencia: 'mensal', tipo: 'salario', valor: undefined },
   })
 
-  const dividaForm = useForm<DividaForm>({
+  const dividaForm = useForm<DividaFormInput, unknown, DividaForm>({
     resolver: zodResolver(dividaSchema),
     defaultValues: { tipo: 'emprestimo' },
   })

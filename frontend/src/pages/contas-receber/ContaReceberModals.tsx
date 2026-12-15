@@ -12,7 +12,7 @@ import { CategoriaSelect } from '@/components/shared/CategoriaSelect'
 import { notify } from '@/utils/notify'
 import { invalidateContasReceberAndDashboard, invalidateSaldos } from '@/lib/queryInvalidation'
 import { contaReceberSchema, editarContaReceberSchema } from '@/lib/schemas/financeiro'
-import type { ContaReceberFormData, EditarContaReceberFormData } from '@/lib/schemas/financeiro'
+import type { ContaReceberFormData, ContaReceberFormDataInput, EditarContaReceberFormData, EditarContaReceberFormDataInput } from '@/lib/schemas/financeiro'
 import type { ContaAReceber } from '@/types/financeiro'
 import { useFormSubmit } from '@/hooks/useFormSubmit'
 
@@ -24,9 +24,11 @@ const MODALIDADES = [
 
 const schema = contaReceberSchema
 type ContaFormData = ContaReceberFormData
+type ContaFormInput = ContaReceberFormDataInput
 
 const editSchema = editarContaReceberSchema
 type EditFormData = EditarContaReceberFormData
+type EditFormInput = EditarContaReceberFormDataInput
 
 interface ContaReceberModalBaseProps {
   conta: ContaAReceber
@@ -48,7 +50,7 @@ export function EditarContaReceberModal({
     handleSubmit,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<EditFormData>({
+  } = useForm<EditFormInput, unknown, EditFormData>({
     resolver: zodResolver(editSchema),
     defaultValues: {
       descricao: conta.descricao,
@@ -73,7 +75,7 @@ export function EditarContaReceberModal({
   }
 
   // Campos sem mensagem inline (tipo, origem...) bloqueavam o submit sem nenhum aviso
-  function onInvalid(errs: FieldErrors<EditFormData>) {
+  function onInvalid(errs: FieldErrors<EditFormInput>) {
     notify.error(`Corrija os campos: ${Object.keys(errs).join(', ')}`)
   }
 
@@ -228,7 +230,7 @@ export function ContaModal({ onClose }: ContaReceberModalProps) {
     control,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<ContaFormData>({
+  } = useForm<ContaFormInput, unknown, ContaFormData>({
     resolver: zodResolver(schema),
     defaultValues: { origem: '', modalidade: 'avulsa' },
   })

@@ -12,7 +12,7 @@ import { ModalDialog } from '@/components/ui/ModalDialog'
 import { CategoriaSelect } from '@/components/shared/CategoriaSelect'
 import { invalidateContasPagarAndDashboard, invalidateSaldos } from '@/lib/queryInvalidation'
 import { contaPagarSchema, editarContaPagarSchema } from '@/lib/schemas/financeiro'
-import type { ContaPagarFormData, EditarContaPagarFormData } from '@/lib/schemas/financeiro'
+import type { ContaPagarFormData, ContaPagarFormDataInput, EditarContaPagarFormData, EditarContaPagarFormDataInput } from '@/lib/schemas/financeiro'
 import type { ContaAPagar } from '@/types/financeiro'
 import { useFormSubmit } from '@/hooks/useFormSubmit'
 
@@ -55,9 +55,11 @@ const MODALIDADES = [
 
 const schema = contaPagarSchema
 type FormData = ContaPagarFormData
+type FormInput = ContaPagarFormDataInput
 
 const editSchema = editarContaPagarSchema
 type EditFormData = EditarContaPagarFormData
+type EditFormInput = EditarContaPagarFormDataInput
 
 interface ContaModalBaseProps {
   conta: ContaAPagar
@@ -79,7 +81,7 @@ export function EditarContaModal({
     handleSubmit,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<EditFormData>({
+  } = useForm<EditFormInput, unknown, EditFormData>({
     resolver: zodResolver(editSchema),
     defaultValues: {
       descricao: conta.descricao,
@@ -282,7 +284,7 @@ export function ContaModal({ onClose }: ContaModalProps) {
     control,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({
+  } = useForm<FormInput, unknown, FormData>({
     resolver: zodResolver(schema),
     defaultValues: { categoria: '', modalidade: 'avulsa' },
   })
