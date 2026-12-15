@@ -39,9 +39,11 @@ import PoliticaDePrivacidade from '@/pages/PoliticaDePrivacidade'
 import PlanosPage from '@/pages/planos/PlanosPage'
 import SuportePage from '@/pages/SuportePage'
 import TermosPage from '@/pages/TermosPage'
+import LandingPage from '@/pages/public/LandingPage'
 import { AiConsentProvider } from '@/components/ai/AiConsentProvider'
 
 const TITULOS_POR_ROTA: Record<string, string> = {
+  '/': 'Equili · Controle financeiro familiar com IA',
   '/login': 'Entrar · Equili',
   '/cadastro': 'Criar conta · Equili',
   '/esqueci-senha': 'Esqueci minha senha · Equili',
@@ -68,10 +70,20 @@ function ScrollToTop() {
   return null
 }
 
-function PrivateRoute({ children }: { children: React.ReactNode }) {
+/**
+ * Raiz do app: na web, visitante deslogado vê a landing page e usuário
+ * autenticado entra no app. No app nativo (Capacitor) a landing nunca
+ * aparece — a raiz vai direto para o login ou para o dashboard.
+ */
+function RootLayout() {
   const status = useAuthStore((s) => s.status)
+  const { pathname } = useLocation()
+
   if (status === 'loading') return null
-  return status === 'authenticated' ? <>{children}</> : <Navigate to="/login" replace />
+  if (status === 'authenticated') return <AppLayout />
+  if (Capacitor.isNativePlatform()) return <Navigate to="/login" replace />
+  if (pathname === '/') return <LandingPage />
+  return <Navigate to="/login" replace />
 }
 
 export default function App() {
@@ -145,15 +157,8 @@ export default function App() {
           <Route path="/suporte" element={<SuportePage />} />
           <Route path="/termos" element={<TermosPage />} />
 
-          {/* Rotas protegidas */}
-          <Route
-            path="/"
-            element={
-              <PrivateRoute>
-                <AppLayout />
-              </PrivateRoute>
-            }
-          >
+          {/* Raiz pública (landing) + rotas protegidas */}
+          <Route path="/" element={<RootLayout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="onboarding" element={<OnboardingPage />} />
             <Route path="dashboard" element={<DashboardPage />} />
@@ -179,7 +184,7 @@ export default function App() {
             <Route path="admin/usuarios" element={<AdminUsuariosPage />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <InstallBanner />
       </AiConsentProvider>
