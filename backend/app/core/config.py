@@ -35,7 +35,11 @@ class Settings(BaseSettings):
 
     # Email (Resend)
     RESEND_API_KEY: str = ""
-    EMAIL_FROM: str = "suporte@equili.com.br"
+    # Remetente dos e-mails transacionais. Aceita endereço puro
+    # (suporte@equili.com.br) ou com nome (Equili <suporte@equili.com.br>);
+    # o nome abaixo é aplicado quando EMAIL_FROM vem sem nome de exibição.
+    EMAIL_FROM: str = "Equili <suporte@equili.com.br>"
+    EMAIL_FROM_NAME: str = "Equili"
 
     # Frontend URL (para CORS)
     FRONTEND_URL: str = "https://equili.com.br"

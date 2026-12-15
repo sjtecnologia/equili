@@ -41,6 +41,7 @@ from app.schemas.auth import (
     TokenResponse,
 )
 from app.services.categorias_padrao import seed_categorias_padrao
+from app.services.email_template import send_transactional_email
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -202,55 +203,39 @@ async def _issue_refresh_and_session(
     return refresh_token
 
 
-def _send_auth_email(email: str, subject: str, html: str, log_label: str) -> dict:
-    payload = {
-        "from": settings.EMAIL_FROM,
-        "to": [email],
-        "subject": subject,
-        "html": html,
-    }
-
-    if not settings.RESEND_API_KEY:
-        logger.info("[auth/email] API key do Resend ausente; envio de %s ignorado para %s", log_label, email)
-        return {"id": "dev-skip"}
-
-    try:
-        import resend
-
-        resend.api_key = settings.RESEND_API_KEY
-        return resend.Emails.send(payload)
-    except Exception as exc:  # pragma: no cover - depende de serviço externo  # noqa: BLE001
-        logger.warning("[auth/email] falha ao enviar e-mail de %s para %s: %s", log_label, email, exc)
-        return {"id": "send-failed"}
-
-
 def _send_verification_email(email: str, token: str) -> dict:
-    url = build_email_verification_link(token)
-    return _send_auth_email(
-        email,
-        "Confirme seu e-mail",
-        (
-            "<p>Para confirmar seu e-mail, clique no link abaixo:</p>"
-            f"<p><a href=\"{url}\">Confirmar e-mail</a></p>"
-            "<p>Se você não solicitou esse cadastro, pode ignorar este e-mail.</p>"
-        ),
-        "verificação",
+    return send_transactional_email(
+        to=email,
+        subject="Confirme seu e-mail no Equili",
+        title="Confirme seu e-mail",
+        paragraphs=[
+            ("Olá! Falta só um passo para ativar sua conta no Equili: confirmar "
+            "que este endereço de e-mail é seu."),
+            ("Clique no botão abaixo para confirmar. O link vale por "
+            f"{settings.EMAIL_VERIFY_TOKEN_EXPIRE_HOURS} horas."),
+        ],
+        cta_label="Confirmar e-mail",
+        cta_url=build_email_verification_link(token),
+        log_label="verificação",
     )
 
 
 def _send_password_reset_email(email: str, token: str) -> dict:
-    url = build_password_reset_link(token)
     minutos = settings.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES
-    return _send_auth_email(
-        email,
-        "Redefina sua senha",
-        (
-            "<p>Recebemos um pedido para redefinir a senha da sua conta Equili.</p>"
-            f"<p><a href=\"{url}\">Redefinir senha</a></p>"
-            f"<p>Este link vale por {minutos} minutos e só pode ser usado uma vez. "
-            "Se você não fez esse pedido, pode ignorar este e-mail: sua senha continua a mesma.</p>"
-        ),
-        "redefinição de senha",
+    return send_transactional_email(
+        to=email,
+        subject="Redefina sua senha do Equili",
+        title="Redefina sua senha",
+        paragraphs=[
+            "Recebemos um pedido para redefinir a senha da sua conta Equili.",
+            (f"Clique no botão abaixo para escolher uma nova senha. O link vale "
+            f"por {minutos} minutos e só pode ser usado uma vez."),
+            ("Se você não fez esse pedido, pode ignorar este e-mail: "
+            "sua senha continua a mesma."),
+        ],
+        cta_label="Redefinir senha",
+        cta_url=build_password_reset_link(token),
+        log_label="redefinição de senha",
     )
 
 
