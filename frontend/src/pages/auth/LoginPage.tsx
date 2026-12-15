@@ -319,6 +319,11 @@ export default function LoginPage() {
                 </button>
               </div>
               {errors.senha && <p className="mt-1 text-xs text-danger-500">{errors.senha.message}</p>}
+              <p className="mt-2 text-right">
+                <Link to="/esqueci-senha" className="text-xs text-primary-500 font-medium hover:underline">
+                  Esqueci minha senha
+                </Link>
+              </p>
             </div>
 
             {serverError && (

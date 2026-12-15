@@ -264,13 +264,13 @@ export default function CadastroPage() {
 
           <p className="text-center text-xs text-gray-400 mt-4">
             Ao criar conta, você concorda com nossos{' '}
-            <a href="#" className="text-primary-500 hover:underline">
+            <Link to="/termos" className="text-primary-500 hover:underline">
               Termos de Uso
-            </a>{' '}
+            </Link>{' '}
             e{' '}
-            <a href="#" className="text-primary-500 hover:underline">
+            <Link to="/privacidade" className="text-primary-500 hover:underline">
               Política de Privacidade
-            </a>
+            </Link>
             .
           </p>
         </div>

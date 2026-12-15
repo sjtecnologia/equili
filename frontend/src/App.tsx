@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { Capacitor } from '@capacitor/core'
 import { StatusBar, Style } from '@capacitor/status-bar'
@@ -8,6 +8,9 @@ import { useAuthStore } from '@/stores/authStore'
 // Pages
 import LoginPage from '@/pages/auth/LoginPage'
 import CadastroPage from '@/pages/auth/CadastroPage'
+import EsqueciSenhaPage from '@/pages/auth/EsqueciSenhaPage'
+import RedefinirSenhaPage from '@/pages/auth/RedefinirSenhaPage'
+import VerificarEmailPage from '@/pages/auth/VerificarEmailPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
 import DividasPage from '@/pages/dividas/DividasPage'
 import BaixasPage from '@/pages/dividas/BaixasPage'
@@ -37,6 +40,33 @@ import PlanosPage from '@/pages/planos/PlanosPage'
 import SuportePage from '@/pages/SuportePage'
 import TermosPage from '@/pages/TermosPage'
 import { AiConsentProvider } from '@/components/ai/AiConsentProvider'
+
+const TITULOS_POR_ROTA: Record<string, string> = {
+  '/login': 'Entrar · Equili',
+  '/cadastro': 'Criar conta · Equili',
+  '/esqueci-senha': 'Esqueci minha senha · Equili',
+  '/redefinir-senha': 'Redefinir senha · Equili',
+  '/verificar-email': 'Verificar e-mail · Equili',
+  '/privacidade': 'Política de Privacidade · Equili',
+  '/termos': 'Termos de Uso · Equili',
+  '/suporte': 'Suporte · Equili',
+}
+
+/** Volta ao topo a cada navegação (respeitando âncoras) e ajusta o título da aba. */
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+
+  useEffect(() => {
+    document.title = TITULOS_POR_ROTA[pathname] ?? 'Equili'
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView()
+    } else {
+      window.scrollTo(0, 0)
+    }
+  }, [pathname, hash])
+
+  return null
+}
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const status = useAuthStore((s) => s.status)
@@ -102,11 +132,15 @@ export default function App() {
     <>
     <AnimatedSplash ready={status !== 'loading'} />
     <BrowserRouter>
+      <ScrollToTop />
       <AiConsentProvider>
         <Routes>
           {/* Rotas públicas */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/cadastro" element={<CadastroPage />} />
+          <Route path="/esqueci-senha" element={<EsqueciSenhaPage />} />
+          <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
+          <Route path="/verificar-email" element={<VerificarEmailPage />} />
           <Route path="/privacidade" element={<PoliticaDePrivacidade />} />
           <Route path="/suporte" element={<SuportePage />} />
           <Route path="/termos" element={<TermosPage />} />

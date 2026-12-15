@@ -17,12 +17,15 @@ from app.core.dependencies import CurrentUserID, DBSession
 from app.core.rastro_client import rastro_client
 from app.core.security import (
     build_email_verification_link,
+    build_password_reset_link,
     create_access_token,
     create_email_verification_token,
+    create_password_reset_token,
     create_refresh_token,
     decode_token,
     get_password_hash,
     get_refresh_jti,
+    is_password_reset_token_current,
     verify_password,
 )
 from app.models.sessao import Sessao
@@ -31,6 +34,8 @@ from app.schemas.auth import (
     EmailResendRequest,
     EmailVerificationRequest,
     LoginRequest,
+    PasswordResetConfirmRequest,
+    PasswordResetRequest,
     RefreshRequest,
     RegisterRequest,
     TokenResponse,
@@ -45,6 +50,8 @@ CSRF_COOKIE = "csrf_token"
 CSRF_HEADER = "X-CSRF-Token"
 _EMAIL_VERIFY_RATE_LIMIT_SECONDS = 60
 _EMAIL_VERIFY_RATE_LIMIT_CACHE: dict[str, list[float]] = defaultdict(list)
+_PASSWORD_RESET_RATE_LIMIT_SECONDS = 60
+_PASSWORD_RESET_RATE_LIMIT_CACHE: dict[str, list[float]] = defaultdict(list)
 
 # Origens do WebView do app mobile (Capacitor): iOS usa capacitor://localhost e
 # Android usa https://localhost (androidScheme: https em capacitor.config.ts).
@@ -195,21 +202,16 @@ async def _issue_refresh_and_session(
     return refresh_token
 
 
-def _send_verification_email(email: str, token: str) -> dict:
-    url = build_email_verification_link(token)
+def _send_auth_email(email: str, subject: str, html: str, log_label: str) -> dict:
     payload = {
         "from": settings.EMAIL_FROM,
         "to": [email],
-        "subject": "Confirme seu e-mail",
-        "html": (
-            "<p>Para confirmar seu e-mail, clique no link abaixo:</p>"
-            f"<p><a href=\"{url}\">Confirmar e-mail</a></p>"
-            "<p>Se você não solicitou esse cadastro, pode ignorar este e-mail.</p>"
-        ),
+        "subject": subject,
+        "html": html,
     }
 
     if not settings.RESEND_API_KEY:
-        logger.info("[auth/email] API key do Resend ausente; envio de verificação ignorado para %s", email)
+        logger.info("[auth/email] API key do Resend ausente; envio de %s ignorado para %s", log_label, email)
         return {"id": "dev-skip"}
 
     try:
@@ -218,8 +220,38 @@ def _send_verification_email(email: str, token: str) -> dict:
         resend.api_key = settings.RESEND_API_KEY
         return resend.Emails.send(payload)
     except Exception as exc:  # pragma: no cover - depende de serviço externo  # noqa: BLE001
-        logger.warning("[auth/email] falha ao enviar e-mail de verificação para %s: %s", email, exc)
+        logger.warning("[auth/email] falha ao enviar e-mail de %s para %s: %s", log_label, email, exc)
         return {"id": "send-failed"}
+
+
+def _send_verification_email(email: str, token: str) -> dict:
+    url = build_email_verification_link(token)
+    return _send_auth_email(
+        email,
+        "Confirme seu e-mail",
+        (
+            "<p>Para confirmar seu e-mail, clique no link abaixo:</p>"
+            f"<p><a href=\"{url}\">Confirmar e-mail</a></p>"
+            "<p>Se você não solicitou esse cadastro, pode ignorar este e-mail.</p>"
+        ),
+        "verificação",
+    )
+
+
+def _send_password_reset_email(email: str, token: str) -> dict:
+    url = build_password_reset_link(token)
+    minutos = settings.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES
+    return _send_auth_email(
+        email,
+        "Redefina sua senha",
+        (
+            "<p>Recebemos um pedido para redefinir a senha da sua conta Equili.</p>"
+            f"<p><a href=\"{url}\">Redefinir senha</a></p>"
+            f"<p>Este link vale por {minutos} minutos e só pode ser usado uma vez. "
+            "Se você não fez esse pedido, pode ignorar este e-mail: sua senha continua a mesma.</p>"
+        ),
+        "redefinição de senha",
+    )
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=TokenResponse)
@@ -295,6 +327,59 @@ async def reenviar_verificacao(data: EmailResendRequest, db: DBSession):
     return {
         "message": "Se o endereço estiver cadastrado e ainda não estiver verificado, um novo e-mail foi enviado.",
     }
+
+
+@router.post("/solicitar-redefinicao-senha")
+async def solicitar_redefinicao_senha(data: PasswordResetRequest, db: DBSession):
+    email = data.email.lower().strip()
+    now = time.time()
+    window = _PASSWORD_RESET_RATE_LIMIT_CACHE[email]
+    window[:] = [ts for ts in window if now - ts < _PASSWORD_RESET_RATE_LIMIT_SECONDS]
+
+    if window:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Aguarde {_PASSWORD_RESET_RATE_LIMIT_SECONDS} segundos antes de solicitar novamente.",
+        )
+
+    window.append(now)
+
+    usuario = await db.scalar(select(Usuario).where(Usuario.email == email))
+    if usuario and usuario.ativo:
+        token = create_password_reset_token(str(usuario.id), usuario.email, usuario.senha_hash)
+        _send_password_reset_email(usuario.email, token)
+
+    # Resposta genérica: não revela se o e-mail está cadastrado.
+    return {
+        "message": "Se o endereço estiver cadastrado, um e-mail com as instruções para redefinir a senha foi enviado.",
+    }
+
+
+@router.post("/redefinir-senha")
+async def redefinir_senha(data: PasswordResetConfirmRequest, db: DBSession):
+    payload = decode_token(data.token)
+    if not payload or payload.get("type") != "password_reset":
+        raise HTTPException(status_code=401, detail="Link de redefinição inválido ou expirado. Solicite um novo.")
+
+    email = payload.get("email")
+    if not email:
+        raise HTTPException(status_code=401, detail="Link de redefinição inválido ou expirado. Solicite um novo.")
+
+    usuario = await db.scalar(select(Usuario).where(Usuario.email == email))
+    if not usuario or not usuario.ativo:
+        raise HTTPException(status_code=401, detail="Link de redefinição inválido ou expirado. Solicite um novo.")
+
+    # O token é vinculado ao hash da senha vigente na solicitação: depois da
+    # troca (ou de qualquer outra mudança de senha) ele não serve mais.
+    if not is_password_reset_token_current(payload, usuario.senha_hash):
+        raise HTTPException(status_code=401, detail="Link de redefinição inválido ou expirado. Solicite um novo.")
+
+    usuario.senha_hash = get_password_hash(data.nova_senha)
+    # Quem redefine a senha provavelmente perdeu o acesso: encerra as sessões
+    # existentes (refresh tokens) para exigir login com a nova senha.
+    await db.commit()
+    await _revoke_user_sessions(db, usuario.id)
+    return {"message": "Senha redefinida com sucesso. Faça login com a nova senha."}
 
 
 @router.post("/login", response_model=TokenResponse)
