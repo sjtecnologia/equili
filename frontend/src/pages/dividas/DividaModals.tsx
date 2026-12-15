@@ -13,7 +13,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { SkeletonList } from '@/components/ui/SkeletonList'
 import { dividaSchema } from '@/lib/schemas/financeiro'
 import { invalidateDividasAndAtrasos, invalidateDividasAtrasosAndBaixas } from '@/lib/queryInvalidation'
-import type { DividaFormData } from '@/lib/schemas/financeiro'
+import type { DividaFormData, DividaFormDataInput } from '@/lib/schemas/financeiro'
 import type { Divida, DividaPagamento } from '@/types/financeiro'
 
 interface LimiteError {
@@ -50,6 +50,7 @@ interface HistoricoPagamentosModalProps {
 
 const schema = dividaSchema
 type FormData = DividaFormData
+type FormInput = DividaFormDataInput
 
 // Formulário compartilhado entre criação e edição
 export function DividaForm({
@@ -65,7 +66,7 @@ export function DividaForm({
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormData>({
+  } = useForm<FormInput, unknown, FormData>({
     resolver: zodResolver(schema),
     defaultValues: { tipo: 'emprestimo', taxa_juros_mensal: 0, ...defaultValues },
   })

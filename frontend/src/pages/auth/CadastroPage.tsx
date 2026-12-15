@@ -34,7 +34,7 @@ const IconApple = () => (
 
 const schema = z.object({
   nome: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
-  email: z.string().email('E-mail inválido'),
+  email: z.email('E-mail inválido'),
   senha: z
     .string()
     .min(8, 'Mínimo 8 caracteres')

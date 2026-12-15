@@ -12,13 +12,14 @@ import { ModalDialog } from '@/components/ui/ModalDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FiltrosBarra, limparFiltrosVazios, CAMPOS_PERIODO, type CampoFiltro } from '@/components/shared/FiltrosBarra'
 import { lancamentoCartaoSchema } from '@/lib/schemas/financeiro'
-import type { LancamentoCartaoFormData } from '@/lib/schemas/financeiro'
+import type { LancamentoCartaoFormData, LancamentoCartaoFormDataInput } from '@/lib/schemas/financeiro'
 import type { CartaoLancamento as Lancamento } from '@/types/financeiro'
 import { useCartaoLancamentos } from '@/hooks/useCartaoLancamentos'
 
 /* ─── Schema ─── */
 const lancamentoSchema = lancamentoCartaoSchema
 type LancamentoForm = LancamentoCartaoFormData
+type LancamentoFormInput = LancamentoCartaoFormDataInput
 
 const CATEGORIAS = [
   'Alimentação', 'Transporte', 'Moradia', 'Saúde', 'Educação',
@@ -50,7 +51,7 @@ function LancamentoCartaoModal({
   const [erro, setErro] = useState('')
   const {
     register, handleSubmit, formState: { errors, isSubmitting },
-  } = useForm<LancamentoForm>({
+  } = useForm<LancamentoFormInput, unknown, LancamentoForm>({
     resolver: zodResolver(lancamentoSchema),
     defaultValues: {
       tipo: tipoInicial,

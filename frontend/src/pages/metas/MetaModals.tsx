@@ -6,7 +6,7 @@ import { CurrencyInput } from '@/components/ui/CurrencyInput'
 import { ModalDialog } from '@/components/ui/ModalDialog'
 import { useFormSubmit } from '@/hooks/useFormSubmit'
 import { useMetas } from '@/hooks/useMetas'
-import { metaSchema, type MetaFormData } from '@/lib/schemas/financeiro'
+import { metaSchema, type MetaFormData, type MetaFormDataInput } from '@/lib/schemas/financeiro'
 import { formatCurrency } from '@/utils/format'
 import type { Meta } from '@/types/financeiro'
 
@@ -28,7 +28,7 @@ export function MetaForm({ onClose, editing }: MetaFormProps) {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<MetaFormData>({
+  } = useForm<MetaFormDataInput, unknown, MetaFormData>({
     resolver: zodResolver(metaSchema),
     defaultValues: editing
       ? {

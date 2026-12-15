@@ -6,7 +6,7 @@ import api from '@/services/api'
 import { ModalDialog } from '@/components/ui/ModalDialog'
 import { useFormSubmit } from '@/hooks/useFormSubmit'
 import { cartaoCreditoSchema } from '@/lib/schemas/financeiro'
-import type { CartaoCreditoFormData } from '@/lib/schemas/financeiro'
+import type { CartaoCreditoFormData, CartaoCreditoFormDataInput } from '@/lib/schemas/financeiro'
 import type { CartaoCredito } from '@/types/financeiro'
 
 const BANDEIRAS = [
@@ -25,6 +25,7 @@ const CORES_PRESET = [
 
 const cartaoSchema = cartaoCreditoSchema
 type CartaoFormData = CartaoCreditoFormData
+type CartaoFormInput = CartaoCreditoFormDataInput
 
 export function CartaoModal({
   cartao,
@@ -42,7 +43,7 @@ export function CartaoModal({
     watch,
     setValue,
     formState: { errors, isSubmitting, dirtyFields },
-  } = useForm<CartaoFormData>({
+  } = useForm<CartaoFormInput, unknown, CartaoFormData>({
     resolver: zodResolver(cartaoSchema),
     defaultValues: cartao
       ? { nome: cartao.nome, bandeira: cartao.bandeira as CartaoFormData['bandeira'], limite: cartao.limite, limite_atual: cartao.limite_atual, dia_fechamento: cartao.dia_fechamento, dia_vencimento: cartao.dia_vencimento, cor: cartao.cor }

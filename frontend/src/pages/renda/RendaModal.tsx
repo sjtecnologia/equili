@@ -6,7 +6,7 @@ import { useFormSubmit } from '@/hooks/useFormSubmit'
 import { CurrencyInput } from '@/components/ui/CurrencyInput'
 import { ModalDialog } from '@/components/ui/ModalDialog'
 import { rendaSchema } from '@/lib/schemas/financeiro'
-import type { RendaFormData } from '@/lib/schemas/financeiro'
+import type { RendaFormData, RendaFormDataInput } from '@/lib/schemas/financeiro'
 import type { Renda } from '@/types/financeiro'
 
 export const FREQUENCIAS = [
@@ -24,6 +24,7 @@ export const TIPOS = [
 
 const schema = rendaSchema
 type FormData = RendaFormData
+type FormInput = RendaFormDataInput
 
 export function RendaModal({
   renda,
@@ -39,7 +40,7 @@ export function RendaModal({
     control,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({
+  } = useForm<FormInput, unknown, FormData>({
     resolver: zodResolver(schema),
     defaultValues: renda
       ? { descricao: renda.descricao, valor: renda.valor, frequencia: renda.frequencia, tipo: renda.tipo }

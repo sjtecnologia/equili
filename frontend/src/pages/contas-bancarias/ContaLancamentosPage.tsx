@@ -13,13 +13,14 @@ import { ModalDialog } from '@/components/ui/ModalDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FiltrosBarra, limparFiltrosVazios, CAMPOS_PERIODO, type CampoFiltro } from '@/components/shared/FiltrosBarra'
 import { lancamentoContaSchema } from '@/lib/schemas/financeiro'
-import type { LancamentoContaFormData } from '@/lib/schemas/financeiro'
+import type { LancamentoContaFormData, LancamentoContaFormDataInput } from '@/lib/schemas/financeiro'
 import type { Lancamento } from '@/types/financeiro'
 import { useContaLancamentos } from '@/hooks/useContaLancamentos'
 
 /* ─── Schema ─── */
 const lancamentoSchema = lancamentoContaSchema
 type LancamentoForm = LancamentoContaFormData
+type LancamentoFormInput = LancamentoContaFormDataInput
 
 const CATEGORIAS_CONTA = [
   'Alimentação', 'Transporte', 'Moradia', 'Saúde', 'Educação',
@@ -49,7 +50,7 @@ function NovoLancamentoModal({
   const [erro, setErro] = useState('')
   const {
     register, handleSubmit, watch, formState: { errors, isSubmitting },
-  } = useForm<LancamentoForm>({
+  } = useForm<LancamentoFormInput, unknown, LancamentoForm>({
     resolver: zodResolver(lancamentoSchema),
     defaultValues: { tipo: 'saida', data: new Date().toISOString().split('T')[0] },
   })

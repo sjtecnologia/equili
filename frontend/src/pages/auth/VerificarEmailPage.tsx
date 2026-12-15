@@ -9,7 +9,7 @@ import { parseApiError } from '@/utils/api'
 import logo from '@/assets/logo.png'
 
 const schema = z.object({
-  email: z.string().email('E-mail inválido'),
+  email: z.email('E-mail inválido'),
 })
 type FormData = z.infer<typeof schema>
 

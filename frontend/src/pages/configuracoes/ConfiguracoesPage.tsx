@@ -19,7 +19,7 @@ import { parseApiError } from '@/utils/api'
 // ─── Schema: editar perfil ────────────────────────────────────────────────────
 const perfilSchema = z.object({
   nome: z.string().min(2, 'Nome deve ter ao menos 2 caracteres'),
-  email: z.string().email('E-mail inválido'),
+  email: z.email('E-mail inválido'),
 })
 
 // ─── Schema: troca de senha ───────────────────────────────────────────────────
