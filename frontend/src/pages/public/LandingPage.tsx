@@ -155,7 +155,7 @@ export default function LandingPage() {
   const [periodo, setPeriodo] = useState<PeriodoCobranca>('mensal')
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
+    <div className="h-dvh overflow-y-auto bg-gray-50 font-sans text-gray-900">
       <header className="sticky top-0 z-10 border-b border-gray-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a href="#inicio" className="flex items-center gap-2" aria-label="Equili — início">
