@@ -10,6 +10,7 @@ import LoginPage from '@/pages/auth/LoginPage'
 import CadastroPage from '@/pages/auth/CadastroPage'
 import EsqueciSenhaPage from '@/pages/auth/EsqueciSenhaPage'
 import RedefinirSenhaPage from '@/pages/auth/RedefinirSenhaPage'
+import VerificarEmailPage from '@/pages/auth/VerificarEmailPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
 import DividasPage from '@/pages/dividas/DividasPage'
 import BaixasPage from '@/pages/dividas/BaixasPage'
@@ -45,6 +46,7 @@ const TITULOS_POR_ROTA: Record<string, string> = {
   '/cadastro': 'Criar conta · Equili',
   '/esqueci-senha': 'Esqueci minha senha · Equili',
   '/redefinir-senha': 'Redefinir senha · Equili',
+  '/verificar-email': 'Verificar e-mail · Equili',
   '/privacidade': 'Política de Privacidade · Equili',
   '/termos': 'Termos de Uso · Equili',
   '/suporte': 'Suporte · Equili',
@@ -138,6 +140,7 @@ export default function App() {
           <Route path="/cadastro" element={<CadastroPage />} />
           <Route path="/esqueci-senha" element={<EsqueciSenhaPage />} />
           <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
+          <Route path="/verificar-email" element={<VerificarEmailPage />} />
           <Route path="/privacidade" element={<PoliticaDePrivacidade />} />
           <Route path="/suporte" element={<SuportePage />} />
           <Route path="/termos" element={<TermosPage />} />
