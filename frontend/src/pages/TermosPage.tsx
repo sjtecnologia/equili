@@ -5,7 +5,7 @@ const EULA_APPLE = 'https://www.apple.com/legal/internet-services/itunes/dev/std
 
 export default function TermosPage() {
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
+    <main className="h-dvh overflow-y-auto bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
       <article className="mx-auto max-w-3xl rounded-xl bg-white p-6 shadow-xs sm:p-10">
         <Link to="/login" className="text-sm font-medium text-primary-500 hover:underline">
           Voltar ao login
