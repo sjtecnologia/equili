@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
     EMAIL_VERIFY_TOKEN_EXPIRE_HOURS: int = 24
+    PASSWORD_RESET_TOKEN_EXPIRE_MINUTES: int = 60
 
     # OpenRouter (LLM) — API compatível com OpenAI (https://openrouter.ai)
     # Modelos gratuitos têm sufixo `:free` — veja https://openrouter.ai/models?max_price=0

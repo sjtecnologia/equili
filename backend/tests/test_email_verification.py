@@ -35,6 +35,8 @@ def auth_client():
                     apple_id TEXT,
                     telefone TEXT,
                     plano TEXT NOT NULL DEFAULT 'gratuito',
+                    consentimento_ia_em TEXT,
+                    consentimento_ia_versao TEXT,
                     is_admin INTEGER NOT NULL DEFAULT 0,
                     email_verificado INTEGER NOT NULL DEFAULT 0,
                     ativo INTEGER NOT NULL DEFAULT 1,
