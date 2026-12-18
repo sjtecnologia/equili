@@ -37,12 +37,70 @@
     <meta name="twitter:description" content="Saia das dívidas com um plano feito para você. Comece grátis, sem cartão de crédito." />
     <meta name="twitter:image" content="https://equili.com.br/icons/icon-512x512.png" />
 
+    <!-- Dados estruturados (preços espelham backend/app/core/planos.py) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "Equili",
+          "url": "https://equili.com.br/",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Web, iOS, Android",
+          "inLanguage": "pt-BR",
+          "description": "Controle financeiro familiar com inteligência artificial: organize contas, cartões e metas, receba um plano de ação personalizado e acompanhe tudo junto com a sua família.",
+          "offers": [
+            { "@type": "Offer", "name": "Gratuito", "price": "0", "priceCurrency": "BRL" },
+            { "@type": "Offer", "name": "Premium", "price": "19.90", "priceCurrency": "BRL" },
+            { "@type": "Offer", "name": "Pro / Família", "price": "34.90", "priceCurrency": "BRL" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "O Equili é gratuito?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Sim. O plano Gratuito é permanente e já inclui contas a pagar e receber, metas, dívidas e o Plano de Ação com IA com limites mensais. Você pode evoluir para Premium ou Pro quando precisar de mais." }
+            },
+            {
+              "@type": "Question",
+              "name": "Preciso de cartão de crédito para começar?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Não. Você cria a conta grátis e usa o plano Gratuito sem informar nenhum dado de pagamento." }
+            },
+            {
+              "@type": "Question",
+              "name": "Posso usar com a minha família?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Sim. No plano Pro / Família, até 6 membros compartilham o mesmo espaço financeiro, com convite por e-mail." }
+            },
+            {
+              "@type": "Question",
+              "name": "O Equili se conecta ao meu banco?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Não fazemos conexão automática com bancos. Você pode importar o extrato em arquivo OFX/QFX, que a maioria dos bancos oferece, e o Equili organiza os lançamentos para você." }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
     <title>Equili · Controle financeiro familiar com IA</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <noscript>
+      <h1>Equili — Saia das dívidas com um plano feito para você</h1>
+      <p>
+        O Equili é o controle financeiro familiar com inteligência artificial:
+        organize contas, cartões e metas, receba um plano de ação personalizado
+        e acompanhe tudo junto com a sua família. Comece no plano Gratuito,
+        sem cartão de crédito.
+      </p>
+      <p><a href="/cadastro">Criar conta grátis</a> · <a href="/login">Entrar</a></p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
